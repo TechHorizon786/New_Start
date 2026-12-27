@@ -266,5 +266,73 @@ console.log("\nTEST 5: Early lift during cue = false start penalty in Quick mode
   engine.destroy();
 }
 
+// ============================================================ TEST 6 ========
+console.log("\nTEST 6: Fastest Finger — no timer, first gets bonus, last is OUT");
+{
+  const engine = new MatchEngine(
+    baseConfig({
+      mode: "table3",
+      rule: "fastest",
+      seats: [0, 1, 2].map((i) => ({ id: i, name: `P${i + 1}`, isBot: false })),
+    }),
+  );
+  engine.start();
+  waitFor(engine, (s) => s.phase === "ready");
+  for (let i = 0; i < 3; i++) engine.pressDown(i);
+  waitFor(engine, (s) => s.readyDone === 3);
+  const round = waitFor(engine, (s) => s.phase === "window");
+  assert(round.item !== null, "animal appears before any lift");
+  advance(2000);
+  assert(engine.getSnapshot().phase === "window", "round stays open without a reaction timer");
+
+  advance(100);
+  engine.pressUp(0);
+  advance(250);
+  engine.pressUp(1);
+  advance(300);
+  engine.pressUp(2);
+  const result = engine.getSnapshot();
+  assert(result.phase === "reveal", "round resolves after every player lifts");
+  assert(result.seats[0].isFastest && result.seats[0].score === 125, "first lift receives fastest bonus");
+  assert(result.seats[1].alive && result.seats[1].score === 100, "middle player continues with round points");
+  assert(!result.seats[2].alive && result.seats[2].outReason === "Last finger!", "last lift is eliminated");
+  engine.destroy();
+}
+
+// ============================================================ TEST 7 ========
+console.log("\nTEST 7: Fastest Finger — lifting a non-flyer gives no points and every lifter is OUT");
+{
+  const engine = new MatchEngine(
+    baseConfig({
+      mode: "table3",
+      rule: "fastest",
+      seats: [0, 1, 2].map((i) => ({ id: i, name: `P${i + 1}`, isBot: false })),
+    }),
+  );
+  engine.start();
+  waitFor(engine, (s) => s.phase === "ready");
+  for (let i = 0; i < 3; i++) engine.pressDown(i);
+  waitFor(engine, (s) => s.readyDone === 3);
+  waitFor(engine, (s) => s.phase === "window");
+  (engine as unknown as { item: { canFly: boolean; labels: { hi: string; hinglish: string; en: string } } }).item = {
+    canFly: false,
+    labels: { hi: "भैंस", hinglish: "Bhains", en: "Buffalo" },
+  };
+
+  engine.pressUp(0);
+  advance(100);
+  engine.pressUp(1);
+  advance(100);
+  engine.pressUp(2);
+  const result = engine.getSnapshot();
+  assert(result.phase === "reveal", "round resolves when all players lift");
+  assert(result.seats.every((seat) => !seat.alive && seat.outcome === "out"), "every lift on non-flyer is OUT");
+  assert(result.seats.every((seat) => seat.score === 0), "non-flyer lifts award no points");
+  assert(result.seats.every((seat) => seat.wrongCount === 1), "every incorrect lift is counted");
+  assert(result.seats.every((seat) => !seat.isFastest), "no fastest winner is awarded for a non-flyer");
+  assert(result.resolutionLine?.includes("sab OUT"), "result explains all lifters are OUT");
+  engine.destroy();
+}
+
 console.log(failures === 0 ? "\n🎉 ALL ENGINE TESTS PASSED\n" : `\n💥 ${failures} ASSERTION FAILURES\n`);
 process.exit(failures === 0 ? 0 : 1);

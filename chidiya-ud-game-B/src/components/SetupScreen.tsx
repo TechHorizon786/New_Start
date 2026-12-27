@@ -150,7 +150,7 @@ export default function SetupScreen({
           <button
             type="button"
             onClick={onBack}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-[2.5px] border-ink bg-white text-xl font-black shadow-[0_3px_0_#2c2118] transition hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-[0_1px_0_#2c2118]"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-[2.5px] border-ink bg-white text-xl font-black shadow-[0_3px_0_#2c2118] transition hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_0_#2c2118]"
             aria-label="Back to home"
           >
             ←
@@ -168,7 +168,7 @@ export default function SetupScreen({
 
       <main className="mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 py-8 lg:grid-cols-[1.15fr_0.85fr]">
         {/* ------------------------------------------------ Seat editor ---- */}
-        <section className="rounded-[2rem] border-[3px] border-ink bg-cream p-5 shadow-[0_7px_0_#2c2118] sm:p-6">
+        <section className="rounded-4xl border-[3px] border-ink bg-cream p-5 shadow-[0_7px_0_#2c2118] sm:p-6">
           {opts.mode === "solo" && (
             <>
               <h2 className="text-lg font-black text-ink sm:text-xl">🪑 Table Size (Seats)</h2>
@@ -284,29 +284,47 @@ export default function SetupScreen({
             <p className="text-sm font-extrabold text-sky-deep">👇 Ready Lock kaise kaam karta hai?</p>
             <p className="mt-1 text-[0.82rem] font-semibold leading-relaxed text-ink-soft">
               Match shuru hote hi har active player apne pad ko <b>400ms tak dabaye</b> (mouse/touch
-              hold ya keyboard key). Jaise hi sab ready, ring <b>“Naam … Ud!”</b> bolega. Desktop par
-              keyboard keys (Space / Q / P / Z / M / Enter) bhi kaam karte hain.
+              hold ya keyboard key).{" "}
+              {opts.rule === "fastest" ? (
+                <>
+                  Sab ready hote hi animal dikhega — <b>koi timer nahi</b>; flyer par fastest bonus
+                  aur last OUT. Non-flyer par first aur last lift OUT, beech wale safe.{" "}
+                </>
+              ) : (
+                <>
+                  Jaise hi sab ready, ring <b>“Naam … Ud!”</b> bolega.{" "}
+                </>
+              )}
+              Desktop par keyboard keys (Space / Q / P / Z / M / Enter) bhi kaam karte hain.
             </p>
           </div>
         </section>
 
         {/* --------------------------------------------------- Options ------ */}
         <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-          <div className="rounded-[2rem] border-[3px] border-ink bg-white p-5 shadow-[0_7px_0_#2c2118]">
+          <div className="rounded-4xl border-[3px] border-ink bg-white p-5 shadow-[0_7px_0_#2c2118]">
             <h2 className="text-lg font-black text-ink">⚙️ Match Options</h2>
 
-            <p className="mb-1.5 mt-4 text-xs font-black uppercase tracking-wide text-ink-soft">
-              ⚡ Reaction Speed
-            </p>
-            <Segmented<SpeedDifficulty>
-              value={opts.speed}
-              onChange={(v) => setOpts((o) => ({ ...o, speed: v }))}
-              options={[
-                { value: "easy", label: "Easy 1400" },
-                { value: "medium", label: "Medium 1000" },
-                { value: "hard", label: "Hard 700" },
-              ]}
-            />
+            {opts.rule === "fastest" ? (
+              <p className="mb-1.5 mt-4 rounded-xl border-2 border-ink/20 bg-sun/35 px-3 py-2 text-sm font-black text-ink">
+                🏁 Fastest Finger · No Timer
+              </p>
+            ) : (
+              <>
+                <p className="mb-1.5 mt-4 text-xs font-black uppercase tracking-wide text-ink-soft">
+                  ⚡ Reaction Speed
+                </p>
+                <Segmented<SpeedDifficulty>
+                  value={opts.speed}
+                  onChange={(v) => setOpts((o) => ({ ...o, speed: v }))}
+                  options={[
+                    { value: "easy", label: "Easy 1400" },
+                    { value: "medium", label: "Medium 1000" },
+                    { value: "hard", label: "Hard 700" },
+                  ]}
+                />
+              </>
+            )}
 
             <p className="mb-1.5 mt-4 text-xs font-black uppercase tracking-wide text-ink-soft">
               📝 Text Language
@@ -350,26 +368,28 @@ export default function SetupScreen({
               />
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                audio.unlock();
-                audio.setEnabled({ voiceOn: true, sfxOn: true });
-                const sample = {
-                  id: "bhains_demo",
-                  category: "animal" as const,
-                  canFly: false,
-                  difficulty: "easy" as const,
-                  emoji: "🐃",
-                  labels: { hi: "भैंस", hinglish: "Bhains", en: "Buffalo" },
-                };
-                audio.speakSubject(sample, opts.voiceLang, () => audio.speakUd());
-                audio.udCrack(0);
-              }}
-              className="mt-4 w-full rounded-2xl border-[2.5px] border-ink bg-sky/15 px-4 py-2.5 text-sm font-black text-sky-deep shadow-[0_3px_0_#2c2118] transition hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-[0_1px_0_#2c2118]"
-            >
-              🔈 Test “Bhains … Ud!” Voice
-            </button>
+            {opts.rule !== "fastest" && (
+              <button
+                type="button"
+                onClick={() => {
+                  audio.unlock();
+                  audio.setEnabled({ voiceOn: true, sfxOn: true });
+                  const sample = {
+                    id: "bhains_demo",
+                    category: "animal" as const,
+                    canFly: false,
+                    difficulty: "easy" as const,
+                    emoji: "🐃",
+                    labels: { hi: "भैंस", hinglish: "Bhains", en: "Buffalo" },
+                  };
+                  audio.speakSubject(sample, opts.voiceLang, () => audio.speakUd());
+                  audio.udCrack(0);
+                }}
+                className="mt-4 w-full rounded-2xl border-[2.5px] border-ink bg-sky/15 px-4 py-2.5 text-sm font-black text-sky-deep shadow-[0_3px_0_#2c2118] transition hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_0_#2c2118]"
+              >
+                🔈 Test “Bhains … Ud!” Voice
+              </button>
+            )}
           </div>
 
           <button

@@ -405,6 +405,17 @@ export const RULE_META: Record<
     color: "#20b457",
     soloOnly: true,
   },
+  fastest: {
+    name: { hi: "फास्टेस्ट फिंगर", hinglish: "Fastest Finger", en: "Fastest Finger" },
+    short: "Fastest Finger",
+    emoji: "🏁",
+    blurb: {
+      hi: "उड़ने वाले पर सबसे तेज़ को बोनस, आख़िरी खिलाड़ी OUT। न उड़ने वाले पर पहली और आख़िरी lift OUT।",
+      hinglish: "Flyer par fastest ko bonus, last OUT. Non-flyer par first aur last lift OUT.",
+      en: "On flyers, fastest gets a bonus and last is OUT. On non-flyers, first and last lifts are OUT.",
+    },
+    color: "#f59e0b",
+  },
 };
 
 export const MODE_META: Record<

@@ -8,6 +8,7 @@
 
 import { audio, AudioEngine } from "./audio";
 import {
+  BOT_PROFILES,
   botDecide,
   HOLD_LOCK_MS,
   layoutFor,
@@ -77,6 +78,7 @@ export class MatchEngine {
   private windowNonce = 0;
 
   private lifts = new Map<number, number>();
+  private roundParticipantIds = new Set<number>();
   private decided = new Set<number>();
   private early = new Set<number>();
 
@@ -171,6 +173,7 @@ export class MatchEngine {
     this.resolutionLine = null;
     this.allReadyScheduled = false;
     this.lifts.clear();
+    this.roundParticipantIds.clear();
     this.decided.clear();
     this.early.clear();
     this.recentIds = [];
@@ -506,12 +509,24 @@ export class MatchEngine {
     if (this.recentIds.length > 12) this.recentIds.shift();
     this.flyStreak = item.canFly ? this.flyStreak + 1 : 0;
 
-    this.phase = "cue";
-    this.cueStage = "name";
     this.lifts.clear();
     this.decided.clear();
     this.early.clear();
+    this.roundParticipantIds = new Set(this.participatingSeats().map((seat) => seat.id));
     this.resolutionLine = null;
+    if (this.config.rule === "fastest") {
+      this.phase = "window";
+      this.cueStage = "name";
+      this.windowStart = performance.now();
+      this.windowMs = 0;
+      this.windowNonce += 1;
+      this.emit();
+      this.scheduleFastestFingerBots(session);
+      return;
+    }
+
+    this.phase = "cue";
+    this.cueStage = "name";
     for (const s of this.participatingSeats()) {
       if (s.outcome !== "ready") {
         s.outcome = "ready";
@@ -538,6 +553,17 @@ export class MatchEngine {
     this.audio.speakSubject(item, this.config.voiceLang, proceedToUd);
     const estimate = estimateNameMs(item.labels.hinglish, this.config.voiceLang);
     this.later(() => proceedToUd(), estimate + 900);
+  }
+
+  private scheduleFastestFingerBots(session: number): void {
+    for (const bot of this.participatingSeats().filter((seat) => seat.isBot)) {
+      const [minReaction, maxReaction] = BOT_PROFILES[bot.botProfile ?? "raju"].reaction;
+      const reaction = Math.round(minReaction + this.rng() * (maxReaction - minReaction));
+      this.later(() => {
+        if (session !== this.sessionId || this.phase !== "window") return;
+        this.registerLift(bot, reaction);
+      }, reaction);
+    }
   }
 
   private fireUd(session: number): void {
@@ -586,6 +612,11 @@ export class MatchEngine {
   private registerLift(s: SeatRuntime, forcedReaction?: number): void {
     if (this.phase !== "window" || this.decided.has(s.id) || !this.item) return;
     const reaction = Math.max(1, Math.round(forcedReaction ?? performance.now() - this.windowStart));
+    if (this.config.rule === "fastest") {
+      this.registerFastestFingerLift(s, reaction);
+      return;
+    }
+
     this.lifts.set(s.id, reaction);
     this.decided.add(s.id);
     this.clearPress(s);
@@ -605,6 +636,87 @@ export class MatchEngine {
       this.applyMistake(s, "fly-animal");
     }
     this.emit();
+  }
+
+  private registerFastestFingerLift(s: SeatRuntime, reaction: number): void {
+    this.lifts.set(s.id, reaction);
+    this.decided.add(s.id);
+    this.clearPress(s);
+
+    if (this.item?.canFly) {
+      s.outcome = "correct";
+      s.outcomeToken += 1;
+      s.lastReactionMs = reaction;
+      s.reactionSum += reaction;
+      s.liftCount += 1;
+      s.correctCount += 1;
+      s.streak += 1;
+      s.bestStreak = Math.max(s.bestStreak, s.streak);
+      if (s.fastestLiftMs === null || reaction < s.fastestLiftMs) s.fastestLiftMs = reaction;
+      s.lastGain = Math.round(100 * streakMultiplier(s.streak));
+      s.score += s.lastGain;
+    } else {
+      s.outcome = "wrong";
+      s.outcomeToken += 1;
+      s.lastReactionMs = reaction;
+      this.audio.buzzer();
+      if (!s.isBot && navigator.vibrate) navigator.vibrate([80, 45, 80]);
+      s.streak = 0;
+      s.wrongCount += 1;
+      this.eliminate(s, "fly-animal");
+      if (!s.isBot) {
+        this.profile.totalFlown += 1;
+        saveProfile(this.profile);
+      }
+    }
+
+    if ([...this.roundParticipantIds].every((seatId) => this.lifts.has(seatId))) {
+      this.resolveFastestFingerRound();
+    } else {
+      this.emit();
+    }
+  }
+
+  private resolveFastestFingerRound(): void {
+    this.phase = "reveal";
+    this.cueStage = "idle";
+
+    const order = [...this.lifts.entries()].sort((a, b) => a[1] - b[1]);
+    const fastest = this.byId.get(order[0]?.[0]);
+    const last = this.byId.get(order[order.length - 1]?.[0]);
+    if (this.item?.canFly && fastest) {
+      fastest.isFastest = true;
+      fastest.score += 25;
+      fastest.lastGain = (fastest.lastGain ?? 0) + 25;
+    }
+    if (this.item?.canFly && last && last !== fastest) {
+      last.alive = false;
+      last.outcome = "out";
+      last.outcomeToken += 1;
+      last.outReason = "Last finger!";
+      last.wrongCount += 1;
+      last.streak = 0;
+      this.audio.buzzer();
+    }
+
+    const lang = this.config.textLang;
+    const fastestName = fastest?.name ?? "";
+    const lastName = last?.name ?? "";
+    this.resolutionLine = this.item?.canFly
+      ? lang === "hi"
+        ? `${fastestName} सबसे तेज़! ${lastName} सबसे आख़िरी — OUT! 🏁`
+        : lang === "en"
+          ? `${fastestName} was fastest! ${lastName} was last — OUT! 🏁`
+          : `${fastestName} sabse tez! ${lastName} sabse aakhri — OUT! 🏁`
+      : lang === "hi"
+        ? `${this.item?.labels.hi} नहीं उड़ता — lift करने वाले OUT! कोई point नहीं! 🐃`
+        : lang === "en"
+          ? `${this.item?.labels.en} can't fly — every player who lifted is OUT! No points! 🐃`
+          : `${this.item?.labels.hinglish} nahi udta — lift karne wale sab OUT! Koi point nahi! 🐃`;
+    this.emit();
+
+    const session = this.sessionId;
+    this.later(() => this.afterReveal(session), 1850);
   }
 
   private applyCorrectLift(s: SeatRuntime, reaction: number): void {

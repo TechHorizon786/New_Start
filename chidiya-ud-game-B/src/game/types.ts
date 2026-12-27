@@ -7,7 +7,7 @@ export type VoiceLang = "hi" | "hinglish" | "en";
 
 export type GameMode = "solo" | "pass2" | "table3" | "table4";
 
-export type RuleId = "classic" | "lives3" | "quick15" | "quick25" | "endless";
+export type RuleId = "classic" | "lives3" | "quick15" | "quick25" | "endless" | "fastest";
 
 export type BotProfileId = "chintu" | "raju" | "ustad";
 

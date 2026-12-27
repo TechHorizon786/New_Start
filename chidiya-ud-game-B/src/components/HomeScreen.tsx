@@ -15,7 +15,7 @@ import { cn } from "@/utils/cn";
 import { Segmented, Toggle, tr } from "./ui";
 
 const MODES: GameMode[] = ["solo", "pass2", "table3", "table4"];
-const RULES: RuleId[] = ["classic", "lives3", "quick15", "quick25", "endless"];
+const RULES: RuleId[] = ["classic", "lives3", "quick15", "quick25", "endless", "fastest"];
 
 const MARQUEE_WORDS = [
   "चिड़िया उड़! 🐦",
@@ -73,14 +73,14 @@ export default function HomeScreen({
     <div className="relative min-h-dvh overflow-x-clip bg-paper dot-grid">
       {/* ambient blobs */}
       <div className="pointer-events-none absolute -left-24 top-24 h-72 w-72 rounded-full bg-saffron/25 blur-3xl" />
-      <div className="pointer-events-none absolute -right-24 top-[36rem] h-80 w-80 rounded-full bg-sky/20 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 top-144 h-80 w-80 rounded-full bg-sky/20 blur-3xl" />
       <div className="pointer-events-none absolute bottom-24 left-1/3 h-72 w-72 rounded-full bg-coral/15 blur-3xl" />
 
       {/* ------------------------------------------------------ Top nav ---- */}
       <header className="sticky top-0 z-40 border-b-[3px] border-ink/10 bg-paper/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5">
           <div className="flex items-center gap-2.5">
-            <span className="grid h-11 w-11 rotate-[-6deg] place-items-center rounded-2xl border-[2.5px] border-ink bg-saffron text-2xl shadow-[0_3px_0_#2c2118]">
+            <span className="grid h-11 w-11 -rotate-6 place-items-center rounded-2xl border-[2.5px] border-ink bg-saffron text-2xl shadow-[0_3px_0_#2c2118]">
               🐦
             </span>
             <span className="leading-none">
@@ -99,7 +99,7 @@ export default function HomeScreen({
             <button
               type="button"
               onClick={() => scrollTo("how")}
-              className="rounded-2xl border-[2.5px] border-ink bg-white px-3 py-2 text-sm font-extrabold shadow-[0_3px_0_#2c2118] transition hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-[0_1px_0_#2c2118]"
+              className="rounded-2xl border-[2.5px] border-ink bg-white px-3 py-2 text-sm font-extrabold shadow-[0_3px_0_#2c2118] transition hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_0_#2c2118]"
             >
               📖 <span className="hidden sm:inline">Kaise Khelein</span>
               <span className="sm:hidden">Help</span>
@@ -138,7 +138,7 @@ export default function HomeScreen({
             <button
               type="button"
               onClick={beginSetup}
-              className="group inline-flex items-center gap-2 rounded-2xl border-[3px] border-ink bg-saffron px-7 py-4 text-lg font-extrabold text-ink shadow-[0_6px_0_#2c2118] transition-all hover:-translate-y-1 hover:bg-sun hover:shadow-[0_7px_0_#2c2118] active:translate-y-[4px] active:shadow-[0_2px_0_#2c2118] sm:text-xl"
+              className="group inline-flex items-center gap-2 rounded-2xl border-[3px] border-ink bg-saffron px-7 py-4 text-lg font-extrabold text-ink shadow-[0_6px_0_#2c2118] transition-all hover:-translate-y-1 hover:bg-sun hover:shadow-[0_7px_0_#2c2118] active:translate-y-1 active:shadow-[0_2px_0_#2c2118] sm:text-xl"
             >
               🎮 खेल शुरू करें
               <span className="transition-transform group-hover:translate-x-1">→</span>
@@ -146,7 +146,7 @@ export default function HomeScreen({
             <button
               type="button"
               onClick={() => scrollTo("play")}
-              className="inline-flex items-center gap-2 rounded-2xl border-[3px] border-ink bg-white px-6 py-4 text-lg font-extrabold text-ink shadow-[0_6px_0_#2c2118] transition-all hover:-translate-y-1 active:translate-y-[4px] active:shadow-[0_2px_0_#2c2118]"
+              className="inline-flex items-center gap-2 rounded-2xl border-[3px] border-ink bg-white px-6 py-4 text-lg font-extrabold text-ink shadow-[0_6px_0_#2c2118] transition-all hover:-translate-y-1 active:translate-y-1 active:shadow-[0_2px_0_#2c2118]"
             >
               🎯 Mode चुनो
             </button>
@@ -167,12 +167,12 @@ export default function HomeScreen({
         </div>
 
         {/* Hero artwork */}
-        <div className="relative mx-auto w-full max-w-[34rem] animate-slide-up" style={{ animationDelay: "120ms" }}>
+        <div className="relative mx-auto w-full max-w-136 animate-slide-up" style={{ animationDelay: "120ms" }}>
           <div className="absolute -inset-3 -rotate-2 rounded-[3rem] bg-sun/70" aria-hidden />
           <img
             src={heroImg}
             alt="Children and grandmother playing Chidiya Ud around a table with glowing pads, birds flying above and buffalo, elephant, goat and tortoise below"
-            className="relative w-full rounded-[2.6rem] border-[4px] border-ink object-cover shadow-[0_12px_0_#2c2118]"
+            className="relative w-full rounded-[2.6rem] border-4 border-ink object-cover shadow-[0_12px_0_#2c2118]"
             loading="eager"
             decoding="async"
           />
@@ -256,9 +256,9 @@ export default function HomeScreen({
 
         {/* Rules */}
         <h3 className="mb-3 mt-10 text-xl font-extrabold text-ink sm:text-2xl">
-          📜 Match Rules <span className="text-sm font-bold text-ink-soft">(कैसे जीतोगे?)</span>
+          📜 Match Mode & Rules <span className="text-sm font-bold text-ink-soft">(कैसे खेलोगे?)</span>
         </h3>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           {RULES.map((r) => {
             const meta = RULE_META[r];
             const active = rule === r;
@@ -321,7 +321,9 @@ export default function HomeScreen({
               🔊 Voice Language
             </h4>
             <p className="mb-3 mt-0.5 text-xs font-semibold text-ink-soft">
-              “नाम … Ud!” आवाज़ की भाषा — अलग टॉगल
+              {rule === "fastest"
+                ? "Fastest Finger में कोई voice cue नहीं — animal सीधे screen पर दिखेगा"
+                : "“नाम … Ud!” आवाज़ की भाषा — अलग टॉगल"}
             </p>
             <Segmented<VoiceLang>
               value={voiceLang}
@@ -338,43 +340,54 @@ export default function HomeScreen({
             </div>
           </div>
 
-          <div className="rounded-3xl border-[3px] border-ink bg-white/80 p-5 shadow-[0_5px_0_#2c2118]">
-            <h4 className="flex items-center gap-2 text-base font-extrabold text-ink">
-              ⚡ Reaction Window
-            </h4>
-            <p className="mb-3 mt-0.5 text-xs font-semibold text-ink-soft">
-              “Ud!” के बाद कितनी देर में लिफ्ट करनी है
-            </p>
-            <Segmented<SpeedDifficulty>
-              value={speed}
-              onChange={setSpeed}
-              options={[
-                { value: "easy", label: "Easy · 1400ms" },
-                { value: "medium", label: "Medium · 1000ms" },
-                { value: "hard", label: "Hard · 700ms" },
-              ]}
-            />
-            <button
-              type="button"
-              onClick={() => {
-                audio.unlock();
-                audio.setEnabled({ voiceOn: true, sfxOn: true });
-                audio.speakSubject(
-                  { labels: { hi: "भैंस", hinglish: "Bhains", en: "Buffalo" } } as never,
-                  voiceLang,
-                  () => audio.speakUd(),
-                );
-                audio.udCrack(0);
-              }}
-              className="mt-3 rounded-2xl border-[2.5px] border-ink bg-sky/15 px-4 py-2 text-sm font-extrabold text-sky-deep shadow-[0_3px_0_#2c2118] transition hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-[0_1px_0_#2c2118]"
-            >
-              🔈 Test Voice: “Bhains … Ud!”
-            </button>
-          </div>
+          {rule === "fastest" ? (
+            <div className="rounded-3xl border-[3px] border-ink bg-sun/40 p-5 shadow-[0_5px_0_#2c2118]">
+              <h4 className="flex items-center gap-2 text-base font-extrabold text-ink">
+                🏁 Fastest Finger · No Timer
+              </h4>
+              <p className="mt-1 text-sm font-semibold leading-relaxed text-ink-soft">
+                उड़ने वाले पर सबसे तेज़ को +25 बोनस और आख़िरी OUT। न उड़ने वाले पर पहली और आख़िरी lift OUT; बीच वाले safe।
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-3xl border-[3px] border-ink bg-white/80 p-5 shadow-[0_5px_0_#2c2118]">
+              <h4 className="flex items-center gap-2 text-base font-extrabold text-ink">
+                ⚡ Reaction Window
+              </h4>
+              <p className="mb-3 mt-0.5 text-xs font-semibold text-ink-soft">
+                “Ud!” के बाद कितनी देर में लिफ्ट करनी है
+              </p>
+              <Segmented<SpeedDifficulty>
+                value={speed}
+                onChange={setSpeed}
+                options={[
+                  { value: "easy", label: "Easy · 1400ms" },
+                  { value: "medium", label: "Medium · 1000ms" },
+                  { value: "hard", label: "Hard · 700ms" },
+                ]}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  audio.unlock();
+                  audio.setEnabled({ voiceOn: true, sfxOn: true });
+                  audio.speakSubject(
+                    { labels: { hi: "भैंस", hinglish: "Bhains", en: "Buffalo" } } as never,
+                    voiceLang,
+                    () => audio.speakUd(),
+                  );
+                  audio.udCrack(0);
+                }}
+                className="mt-3 rounded-2xl border-[2.5px] border-ink bg-sky/15 px-4 py-2 text-sm font-extrabold text-sky-deep shadow-[0_3px_0_#2c2118] transition hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_0_#2c2118]"
+              >
+                🔈 Test Voice: “Bhains … Ud!”
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Final CTA bar */}
-        <div className="mt-9 flex flex-col items-center justify-between gap-4 rounded-[2rem] border-[3px] border-ink bg-ink p-5 text-paper shadow-[0_8px_0_rgba(44,33,24,0.55)] sm:flex-row sm:p-6">
+        <div className="mt-9 flex flex-col items-center justify-between gap-4 rounded-4xl border-[3px] border-ink bg-ink p-5 text-paper shadow-[0_8px_0_rgba(44,33,24,0.55)] sm:flex-row sm:p-6">
           <div className="text-center sm:text-left">
             <p className="text-sm font-bold text-paper/70">Current table</p>
             <p className="text-lg font-extrabold sm:text-2xl">
@@ -382,13 +395,13 @@ export default function HomeScreen({
               <span className="mx-2 text-saffron">•</span>
               {RULE_META[rule].emoji} {tr(textLang, RULE_META[rule].name)}
               <span className="mx-2 text-saffron">•</span>
-              ⚡ {speed}
+              {rule === "fastest" ? "🏁 No Timer" : `⚡ ${speed}`}
             </p>
           </div>
           <button
             type="button"
             onClick={beginSetup}
-            className="w-full shrink-0 rounded-2xl border-[3px] border-ink bg-saffron px-8 py-4 text-xl font-black text-ink shadow-[0_6px_0_#000] transition-all hover:-translate-y-1 hover:bg-sun active:translate-y-[4px] active:shadow-[0_2px_0_#000] sm:w-auto"
+            className="w-full shrink-0 rounded-2xl border-[3px] border-ink bg-saffron px-8 py-4 text-xl font-black text-ink shadow-[0_6px_0_#000] transition-all hover:-translate-y-1 hover:bg-sun active:translate-y-1 active:shadow-[0_2px_0_#000] sm:w-auto"
           >
             Seat Setup →
           </button>
@@ -460,7 +473,7 @@ export default function HomeScreen({
                   🐦 “Chidiya…”
                 </span>
                 <span className="text-sun">…180ms…</span>
-                <span className="rotate-[-3deg] rounded-2xl border-[2.5px] border-ink bg-sun px-4 py-2 text-ink shadow-[0_3px_0_#2c2118] animate-wiggle">
+                <span className="-rotate-3 rounded-2xl border-[2.5px] border-ink bg-sun px-4 py-2 text-ink shadow-[0_3px_0_#2c2118] animate-wiggle">
                   💥 “Ud!”
                 </span>
                 <span className="rounded-2xl border-[2.5px] border-ink bg-leaf px-4 py-2 text-white shadow-[0_3px_0_#2c2118]">
@@ -475,7 +488,7 @@ export default function HomeScreen({
                   🐃 “Bhains…”
                 </span>
                 <span className="text-sun">…380ms suspense…</span>
-                <span className="rotate-[3deg] rounded-2xl border-[2.5px] border-ink bg-sun px-4 py-2 text-ink shadow-[0_3px_0_#2c2118]">
+                <span className="rotate-3 rounded-2xl border-[2.5px] border-ink bg-sun px-4 py-2 text-ink shadow-[0_3px_0_#2c2118]">
                   💥 “Ud!”
                 </span>
                 <span className="rounded-2xl border-[2.5px] border-ink bg-teal-table px-4 py-2 text-white shadow-[0_3px_0_#2c2118]">
@@ -549,7 +562,7 @@ export default function HomeScreen({
                 title={tr(textLang, b.desc)}
                 className={cn(
                   "group relative flex flex-col items-center rounded-2xl border-[2.5px] border-ink p-4 text-center transition-transform hover:-translate-y-1",
-                  earned ? "bg-white shadow-[0_4px_0_#2c2118]" : "bg-ink/[0.04] opacity-60",
+                  earned ? "bg-white shadow-[0_4px_0_#2c2118]" : "bg-ink/4 opacity-60",
                 )}
               >
                 <span className={cn("text-4xl", !earned && "grayscale")}>{earned ? b.emoji : "🔒"}</span>

@@ -139,7 +139,7 @@ function Arena({
 
   return (
     <div
-      className="table-felt no-callout relative flex h-[100dvh] flex-col overflow-hidden"
+      className="table-felt no-callout relative flex h-dvh flex-col overflow-hidden"
       data-testid="arena"
       data-phase={snap.phase}
       data-round={snap.round}
@@ -152,7 +152,7 @@ function Arena({
           type="button"
           onClick={onHome}
           aria-label="Back to home"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-[2.5px] border-ink bg-white text-lg shadow-[0_3px_0_rgba(0,0,0,0.45)] transition active:translate-y-[2px] active:shadow-none"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-[2.5px] border-ink bg-white text-lg shadow-[0_3px_0_rgba(0,0,0,0.45)] transition active:translate-y-0.5 active:shadow-none"
         >
           🏠
         </button>
@@ -163,7 +163,9 @@ function Arena({
           <p className="mt-0.5 truncate text-[0.7rem] font-extrabold text-paper/90 sm:text-sm">
             {RULE_META[config.rule].emoji} {RULE_META[config.rule].short}
             <span className="mx-1.5 text-paper/40">|</span>
-            <span className="text-sun">{snap.windowMs}ms window</span>
+            <span className="text-sun">
+              {config.rule === "fastest" ? "No timer" : `${snap.windowMs}ms window`}
+            </span>
           </p>
         </div>
         <div className="flex-1" />
@@ -173,7 +175,7 @@ function Arena({
           aria-pressed={voiceOn}
           title="Toggle voice"
           className={cn(
-            "grid h-10 w-10 shrink-0 place-items-center rounded-xl border-[2.5px] border-ink text-base shadow-[0_3px_0_rgba(0,0,0,0.45)] transition active:translate-y-[2px] active:shadow-none",
+            "grid h-10 w-10 shrink-0 place-items-center rounded-xl border-[2.5px] border-ink text-base shadow-[0_3px_0_rgba(0,0,0,0.45)] transition active:translate-y-0.5 active:shadow-none",
             voiceOn ? "bg-sky text-white" : "bg-white text-ink/50",
           )}
         >
@@ -182,7 +184,7 @@ function Arena({
         <button
           type="button"
           onClick={() => engine.pause()}
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border-[2.5px] border-ink bg-sun px-3 text-sm font-black text-ink shadow-[0_3px_0_rgba(0,0,0,0.45)] transition active:translate-y-[2px] active:shadow-none"
+          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border-[2.5px] border-ink bg-sun px-3 text-sm font-black text-ink shadow-[0_3px_0_rgba(0,0,0,0.45)] transition active:translate-y-0.5 active:shadow-none"
         >
           ⏸ <span className="hidden sm:inline">Pause</span>
         </button>
@@ -269,6 +271,7 @@ function PromptRing({ snap, config }: { snap: EngineSnapshot; config: MatchConfi
         : item.labels.hinglish
     : "";
   const isUd = snap.phase === "window" && snap.cueStage === "ud";
+  const isFastestFinger = config.rule === "fastest";
   const udWord = lang === "hi" ? "उड़!" : "UD!";
   const udSub =
     lang === "hi" ? "अब उंगली उठाओ / रोको!" : lang === "en" ? "Lift or hold — NOW!" : "Ab lift ya hold — FAST!";
@@ -288,6 +291,11 @@ function PromptRing({ snap, config }: { snap: EngineSnapshot; config: MatchConfi
           {snap.phase === "cue" && (
             <span className="inline-flex items-center gap-1.5 text-sky-deep">
               <SpeakerBars className="text-sky" /> Naam suno… {config.voiceLang}
+            </span>
+          )}
+          {isFastestFinger && snap.phase === "window" && (
+            <span className="text-coral">
+              {item?.canFly ? "🏁 Fastest Finger · Lift now!" : "🚫 Non-flyer · First & last OUT"}
             </span>
           )}
           {isUd && <span className="text-coral">⚡ Reaction Window · {snap.windowMs}ms</span>}
@@ -328,7 +336,21 @@ function PromptRing({ snap, config }: { snap: EngineSnapshot; config: MatchConfi
                   <p className="truncate text-[clamp(1.45rem,4.4dvh,2.7rem)] font-black leading-tight text-ink">
                     {displayName}
                   </p>
-                  <p className="truncate text-[0.74rem] font-extrabold text-saffron-deep sm:text-base">{subName}</p>
+                  <p className="truncate text-[0.74rem] font-extrabold text-saffron-deep sm:text-base">
+                    {isFastestFinger && snap.phase === "window"
+                      ? item?.canFly
+                        ? lang === "hi"
+                          ? "सबसे पहले उठाओ!"
+                          : lang === "en"
+                            ? "Lift first to win!"
+                            : "Sabse pehle lift karo!"
+                        : lang === "hi"
+                          ? "नहीं उड़ता — पहली/आख़िरी lift OUT"
+                          : lang === "en"
+                            ? "Can't fly — first/last OUT"
+                            : "Nahi udta — first/last OUT"
+                      : subName}
+                  </p>
                 </>
               )}
             </div>
@@ -343,7 +365,7 @@ function PromptRing({ snap, config }: { snap: EngineSnapshot; config: MatchConfi
           <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full border-2 border-ink/70 bg-white">
             <div
               key={snap.windowNonce}
-              className="bar-drain h-full rounded-full bg-gradient-to-r from-leaf via-sun to-coral"
+              className="bar-drain h-full rounded-full bg-linear-to-r from-leaf via-sun to-coral"
               style={{ animationDuration: `${snap.windowMs}ms` }}
             />
           </div>
@@ -399,8 +421,8 @@ function PauseOverlay({
   onSfx: (v: boolean) => void;
 }) {
   return (
-    <div className="animate-fade-in fixed inset-0 z-[60] grid place-items-center bg-ink/70 p-4 backdrop-blur-sm">
-      <div className="animate-pop w-full max-w-sm rounded-[2rem] border-[3px] border-ink bg-paper p-6 text-center shadow-[0_10px_0_rgba(0,0,0,0.5)]">
+    <div className="animate-fade-in fixed inset-0 z-60 grid place-items-center bg-ink/70 p-4 backdrop-blur-sm">
+      <div className="animate-pop w-full max-w-sm rounded-4xl border-[3px] border-ink bg-paper p-6 text-center shadow-[0_10px_0_rgba(0,0,0,0.5)]">
         <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl border-[3px] border-ink bg-sun text-4xl shadow-[0_4px_0_#2c2118]">
           ⏸
         </div>
@@ -414,7 +436,7 @@ function PauseOverlay({
             type="button"
             onClick={() => onVoice(!voiceOn)}
             className={cn(
-              "rounded-xl border-[2.5px] border-ink px-3 py-2 text-sm font-black shadow-[0_3px_0_#2c2118] active:translate-y-[2px] active:shadow-[0_1px_0_#2c2118]",
+              "rounded-xl border-[2.5px] border-ink px-3 py-2 text-sm font-black shadow-[0_3px_0_#2c2118] active:translate-y-0.5 active:shadow-[0_1px_0_#2c2118]",
               voiceOn ? "bg-sky text-white" : "bg-white text-ink/50",
             )}
           >
@@ -424,7 +446,7 @@ function PauseOverlay({
             type="button"
             onClick={() => onSfx(!sfxOn)}
             className={cn(
-              "rounded-xl border-[2.5px] border-ink px-3 py-2 text-sm font-black shadow-[0_3px_0_#2c2118] active:translate-y-[2px] active:shadow-[0_1px_0_#2c2118]",
+              "rounded-xl border-[2.5px] border-ink px-3 py-2 text-sm font-black shadow-[0_3px_0_#2c2118] active:translate-y-0.5 active:shadow-[0_1px_0_#2c2118]",
               sfxOn ? "bg-leaf text-white" : "bg-white text-ink/50",
             )}
           >
@@ -436,21 +458,21 @@ function PauseOverlay({
           <button
             type="button"
             onClick={() => engine.resume()}
-            className="w-full rounded-2xl border-[3px] border-ink bg-leaf px-6 py-3.5 text-lg font-black text-white shadow-[0_6px_0_#0a4d22] transition hover:-translate-y-0.5 active:translate-y-[4px] active:shadow-[0_2px_0_#0a4d22]"
+            className="w-full rounded-2xl border-[3px] border-ink bg-leaf px-6 py-3.5 text-lg font-black text-white shadow-[0_6px_0_#0a4d22] transition hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_2px_0_#0a4d22]"
           >
             ▶ Resume
           </button>
           <button
             type="button"
             onClick={() => engine.rematch()}
-            className="w-full rounded-2xl border-[3px] border-ink bg-saffron px-6 py-3 text-lg font-black text-ink shadow-[0_6px_0_#9a3c05] transition hover:-translate-y-0.5 active:translate-y-[4px] active:shadow-[0_2px_0_#9a3c05]"
+            className="w-full rounded-2xl border-[3px] border-ink bg-saffron px-6 py-3 text-lg font-black text-ink shadow-[0_6px_0_#9a3c05] transition hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_2px_0_#9a3c05]"
           >
             🔁 Restart Match
           </button>
           <button
             type="button"
             onClick={onHome}
-            className="w-full rounded-2xl border-[3px] border-ink bg-white px-6 py-3 text-lg font-black text-ink shadow-[0_6px_0_#2c2118] transition hover:-translate-y-0.5 active:translate-y-[4px] active:shadow-[0_2px_0_#2c2118]"
+            className="w-full rounded-2xl border-[3px] border-ink bg-white px-6 py-3 text-lg font-black text-ink shadow-[0_6px_0_#2c2118] transition hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_2px_0_#2c2118]"
           >
             🏠 Home
           </button>
@@ -522,7 +544,9 @@ function PlayerPad({
       return human ? "Hold / दबाओ" : "Bot ready…";
     }
     if (snap.phase === "cue") return "👂 Naam suno…";
-    if (snap.phase === "window") return "⚡ “Ud!” — act!";
+    if (snap.phase === "window") {
+      return config.rule === "fastest" ? "🏁 Animal dikha — lift!" : "⚡ “Ud!” — act!";
+    }
     return "…";
   };
 
@@ -541,12 +565,22 @@ function PlayerPad({
         <div className="flex flex-col items-center">
           <span className="relative grid h-[clamp(52px,12dvh,100px)] w-[clamp(52px,12dvh,100px)] place-items-center">
             <span className="animate-ping-soft absolute inset-0 rounded-full border-4 border-coral" />
-            <span className="animate-target-pulse grid h-full w-full place-items-center rounded-full border-[3px] border-ink bg-gradient-to-br from-sun to-saffron text-[clamp(1.4rem,4.2dvh,2.5rem)] shadow-[0_4px_0_#2c2118]">
+            <span className="animate-target-pulse grid h-full w-full place-items-center rounded-full border-[3px] border-ink bg-linear-to-br from-sun to-saffron text-[clamp(1.4rem,4.2dvh,2.5rem)] shadow-[0_4px_0_#2c2118]">
               ⚡
             </span>
           </span>
           <p className="mt-1 text-[0.6rem] font-black text-coral sm:text-[0.8rem]">
-            {human ? "अब Action! Lift / Hold" : "reaction…"}
+            {config.rule === "fastest"
+              ? snap.item?.canFly
+                ? human
+                  ? "Sabse pehle lift karo!"
+                  : "reaction…"
+                : human
+                  ? "Non-flyer — first/last lift OUT"
+                  : "reaction…"
+              : human
+                ? "अब Action! Lift / Hold"
+                : "reaction…"}
           </p>
         </div>
       );
@@ -595,7 +629,7 @@ function PlayerPad({
     <div
       {...pointerHandlers}
       className={cn(
-        "pad-touch no-callout relative flex h-full w-full flex-col overflow-hidden rounded-[1.4rem] border-[3px] p-1.5 shadow-[0_5px_0_rgba(44,33,24,0.9)] transition-colors duration-150 sm:rounded-[2rem] sm:p-3",
+        "pad-touch no-callout relative flex h-full w-full flex-col overflow-hidden rounded-[1.4rem] border-[3px] p-1.5 shadow-[0_5px_0_rgba(44,33,24,0.9)] transition-colors duration-150 sm:rounded-4xl sm:p-3",
         tone,
         seat.tilt === 180 && "rotate-180",
         human && !eliminated && "cursor-pointer",
@@ -637,7 +671,7 @@ function PlayerPad({
       <div className="relative flex min-h-0 flex-1 items-center justify-center py-0.5">
         {eliminated ? (
           <div className="flex flex-col items-center">
-            <span className="animate-stamp rounded-xl border-[4px] border-coral bg-white/90 px-3 py-0.5 text-[clamp(1.3rem,4.2dvh,2.5rem)] font-black tracking-[0.18em] text-coral">
+            <span className="animate-stamp rounded-xl border-4 border-coral bg-white/90 px-3 py-0.5 text-[clamp(1.3rem,4.2dvh,2.5rem)] font-black tracking-[0.18em] text-coral">
               OUT
             </span>
             {seat.outReason && (
@@ -699,7 +733,7 @@ function PlayerPad({
           {seat.streak >= 3 ? `🔥 ${seat.streak} streak · ×${mult}` : ""}
         </span>
         {human ? (
-          <span className="kbd !min-w-[1.4rem] !px-1 !py-0 !text-[0.6rem]">{keyLabel(seat.keyCode)}</span>
+          <span className="kbd min-w-[1.4rem]! px-1! py-0! text-[0.6rem]!">{keyLabel(seat.keyCode)}</span>
         ) : (
           <span className="rounded bg-ink/10 px-1.5 py-0.5 text-[0.58rem] font-black text-ink-soft">AI</span>
         )}
