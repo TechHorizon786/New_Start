@@ -332,14 +332,17 @@ button:disabled {
 
 @keyframes bar-drain {
   from {
-    width: 100%;
+    transform: scaleX(1);
   }
   to {
-    width: 0%;
+    transform: scaleX(0);
   }
 }
 .bar-drain {
+  width: 100%;
+  transform-origin: left center;
   animation-name: bar-drain;
+  animation-duration: var(--bar-drain-duration) !important;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }

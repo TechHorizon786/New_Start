@@ -250,19 +250,17 @@ console.log("\nTEST 4: 4P Tabletop — four human seats, all hold and play a rou
 }
 
 // ============================================================ TEST 5 ========
-console.log("\nTEST 5: Early lift during cue = false start penalty in Quick mode (−50)");
+console.log("\nTEST 5: Timed mode reveals animal, says Ud, and starts the timer together");
 {
   const engine = new MatchEngine(baseConfig({ rule: "quick15" }));
   engine.start();
   waitFor(engine, (s) => s.phase === "ready");
   engine.pressDown(0);
   waitFor(engine, (s) => s.seats[0].outcome === "ready");
-  waitFor(engine, (s) => s.phase === "cue");
-  engine.pressUp(0); // early!
-  const s = waitFor(engine, (x) => x.seats[0].outcome === "lift-early" || x.phase === "reveal");
-  const human = s.seats[0];
-  assert(human.outcome === "lift-early", `false start outcome (${human.outcome})`);
-  assert(human.score === 0 && human.lastGain === -50, `penalty applied score=${human.score} gain=${human.lastGain}`);
+  const s = waitFor(engine, (x) => x.phase === "window");
+  assert(s.item !== null, "animal is revealed as the action window opens");
+  assert(s.cueStage === "ud", "Ud cue is active with the revealed animal");
+  assert(s.windowMs > 0, `reaction timer starts with the cue (${s.windowMs}ms)`);
   engine.destroy();
 }
 

@@ -18,8 +18,6 @@ import {
   roastFor,
   speedBonus,
   streakMultiplier,
-  suspenseGapMs,
-  estimateNameMs,
   type SeatLayoutInfo,
 } from "./engine";
 import { evaluateBadges, loadProfile, saveProfile, type Profile } from "./storage";
@@ -525,34 +523,15 @@ export class MatchEngine {
       return;
     }
 
-    this.phase = "cue";
-    this.cueStage = "name";
     for (const s of this.participatingSeats()) {
       if (s.outcome !== "ready") {
         s.outcome = "ready";
         s.outcomeToken += 1;
       }
     }
-    this.emit();
-
-    this.audio.beat(0);
-
-    let proceeded = false;
-    const proceedToUd = (): void => {
-      if (proceeded) return;
-      proceeded = true;
-      if (session !== this.sessionId || this.disposed) return;
-      const trickyBait = item.difficulty === "tricky" && !item.canFly;
-      const gap = suspenseGapMs(this.rng, trickyBait);
-      this.later(() => {
-        if (session === this.sessionId) this.fireUd(session);
-      }, gap);
-    };
-
-    // Clip A (subject name) with an end-watcher, plus a watchdog timer.
-    this.audio.speakSubject(item, this.config.voiceLang, proceedToUd);
-    const estimate = estimateNameMs(item.labels.hinglish, this.config.voiceLang);
-    this.later(() => proceedToUd(), estimate + 900);
+    this.phase = "cue";
+    this.cueStage = "name";
+    this.fireUd(session);
   }
 
   private scheduleFastestFingerBots(session: number): void {
@@ -576,6 +555,7 @@ export class MatchEngine {
     this.phase = "window";
     this.cueStage = "ud";
 
+    this.audio.speakSubject(this.item, this.config.voiceLang);
     const variant = this.audio.speakUd();
     this.audio.udCrack(variant);
 

@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { MatchEngine, type EngineSnapshot } from "@/game/MatchEngine";
 import { BOT_PROFILES, RULE_META, streakMultiplier } from "@/game/engine";
 import { loadProfile, type ProfileSettings } from "@/game/storage";
@@ -329,7 +336,9 @@ function PromptRing({ snap, config }: { snap: EngineSnapshot; config: MatchConfi
                   <p className="animate-ud-burst text-[clamp(2.7rem,8.5dvh,4.8rem)] font-black leading-[0.95] text-coral text-stroke-thin text-shadow-hard">
                     {udWord}
                   </p>
-                  <p className="truncate text-[0.72rem] font-black text-ink sm:text-base">{udSub}</p>
+                  <p className="truncate text-[0.72rem] font-black text-ink sm:text-base">
+                    {displayName} · {udSub}
+                  </p>
                 </>
               ) : (
                 <>
@@ -366,7 +375,7 @@ function PromptRing({ snap, config }: { snap: EngineSnapshot; config: MatchConfi
             <div
               key={snap.windowNonce}
               className="bar-drain h-full rounded-full bg-linear-to-r from-leaf via-sun to-coral"
-              style={{ animationDuration: `${snap.windowMs}ms` }}
+              style={{ "--bar-drain-duration": `${snap.windowMs}ms` } as CSSProperties}
             />
           </div>
         )}
